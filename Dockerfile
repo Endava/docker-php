@@ -203,10 +203,12 @@ RUN    ln -s phpzts86 php \
 
 FROM php-zts-base AS PECL-BUILDER-AMQP
 
+WORKDIR /tmp/amqp
+
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-pecl-amqp
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers rabbitmq-c-dev ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/remicollet/php-amqp.git /tmp/amqp \
-    && cd /tmp/amqp && git checkout 58edfb5e51a49cd10174cdfb18c73a539892d53d \
+    && git clone https://github.com/remicollet/php-amqp.git . \
+    && git checkout 58edfb5e51a49cd10174cdfb18c73a539892d53d \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/amqp.so \
@@ -216,10 +218,12 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
 
 FROM php-zts-base AS PECL-BUILDER-APCU
 
+WORKDIR /tmp/apcu
+
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-pecl-apcu
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/krakjoe/apcu.git /tmp/apcu \
-    && cd /tmp/apcu && git checkout 5f76aa6322da038885e4eeb2b59f9708a4266206 \
+    && git clone https://github.com/krakjoe/apcu.git . \
+    && git checkout 5f76aa6322da038885e4eeb2b59f9708a4266206 \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/apcu.so \
@@ -228,10 +232,12 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
 
 FROM php-zts-base AS PECL-BUILDER-IGBINARY
 
+WORKDIR /tmp/igbinary
+
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-pecl-igbinary
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/igbinary/igbinary.git /tmp/igbinary \
-    && cd /tmp/igbinary && git checkout 938c05d3eb953663b20f4bcc7ca5b4cafb249b52 \
+    && git clone https://github.com/igbinary/igbinary.git . \
+    && git checkout 938c05d3eb953663b20f4bcc7ca5b4cafb249b52 \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/igbinary.so \
@@ -240,11 +246,13 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
 
 FROM php-zts-base AS PECL-BUILDER-IMAGICK
 
+WORKDIR /tmp/imagick
+
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-pecl-imagick
 # FIXME: we do this because of https://github.com/Imagick/imagick/issues/689
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers imagemagick imagemagick-dev imagemagick-libs ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/Imagick/imagick.git /tmp/imagick \
-    && cd /tmp/imagick && git checkout 892c82d3ae3cbdc88d7949e0bab089f64313ed86 \
+    && git clone https://github.com/Imagick/imagick.git . \
+    && git checkout 892c82d3ae3cbdc88d7949e0bab089f64313ed86 \
     && phpizezts86 \
     && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make \
@@ -257,10 +265,12 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
     
 FROM php-zts-base AS PECL-BUILDER-MSGPACK
 
+WORKDIR /tmp/msgpack
+
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-pecl-msgpack
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/msgpack/msgpack-php.git /tmp/msgpack \
-    && cd /tmp/msgpack && git checkout 4a6890850a9065f9a211951df4fc39c5a4c498ab \
+    && git clone https://github.com/msgpack/msgpack-php.git . \
+    && git checkout 4a6890850a9065f9a211951df4fc39c5a4c498ab \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/msgpack.so \
@@ -268,6 +278,8 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
     && apk del --no-network .build-deps
 
 FROM php-zts-base AS PECL-BUILDER-MEMCACHED
+
+WORKDIR /tmp/memcached
 
 COPY --from=PECL-BUILDER-IGBINARY /usr/lib/$PHP_PACKAGE_BASENAME/modules/igbinary.so /usr/lib/$PHP_PACKAGE_BASENAME/modules/igbinary.so
 COPY --from=PECL-BUILDER-IGBINARY /etc/$PHP_PACKAGE_BASENAME/conf.d/10_igbinary.ini /etc/$PHP_PACKAGE_BASENAME/conf.d/10_igbinary.ini
@@ -277,8 +289,8 @@ COPY --from=PECL-BUILDER-MSGPACK /etc/$PHP_PACKAGE_BASENAME/conf.d/10_msgpack.in
 COPY --from=PECL-BUILDER-MSGPACK $PHP_PACKAGE_INCLUDE/ext/msgpack $PHP_PACKAGE_INCLUDE/ext/msgpack
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-pecl-memcached
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers zlib-dev libmemcached-dev cyrus-sasl-dev libevent-dev ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/php-memcached-dev/php-memcached.git /tmp/memcached \
-    && cd /tmp/memcached && git checkout 0b52d3657140750fa0eddd20cdbfc6edc8fbdadd \
+    && git clone https://github.com/php-memcached-dev/php-memcached.git . \
+    && git checkout 0b52d3657140750fa0eddd20cdbfc6edc8fbdadd \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 --enable-memcached-igbinary --enable-memcached-session --enable-memcached-json --enable-memcached-protocol --enable-memcached-msgpack \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/memcached.so \
@@ -288,11 +300,16 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
 
 FROM php-zts-base AS PECL-BUILDER-PROTOBUF
 
+WORKDIR /tmp/protobuf-src
+
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-pecl-protobuf
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/dunglas/protobuf.git /tmp/protobuf \
-    && cd /tmp/protobuf && git checkout 0880186710494baeefaac58575302ef7461bb9c7 \
-    && cd ext/google/protobuf && phpizezts86 && ./configure --with-php-config=php-configzts86 \
+    && git clone https://github.com/dunglas/protobuf.git . \
+    && git checkout 0880186710494baeefaac58575302ef7461bb9c7
+
+WORKDIR /tmp/protobuf-src/ext/google/protobuf
+
+RUN phpizezts86 && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/protobuf.so \
     && echo "extension=protobuf" > /etc/$PHP_PACKAGE_BASENAME/conf.d/protobuf.ini \
@@ -300,13 +317,15 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
 
 FROM php-zts-base AS PECL-BUILDER-REDIS
 
+WORKDIR /tmp/redis
+
 COPY --from=PECL-BUILDER-IGBINARY /usr/lib/$PHP_PACKAGE_BASENAME/modules/igbinary.so /usr/lib/$PHP_PACKAGE_BASENAME/modules/igbinary.so
 COPY --from=PECL-BUILDER-IGBINARY /etc/$PHP_PACKAGE_BASENAME/conf.d/10_igbinary.ini /etc/$PHP_PACKAGE_BASENAME/conf.d/10_igbinary.ini
 COPY --from=PECL-BUILDER-IGBINARY $PHP_PACKAGE_INCLUDE/ext/igbinary $PHP_PACKAGE_INCLUDE/ext/igbinary
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-redis
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers lz4-dev zstd-dev ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/phpredis/phpredis.git /tmp/redis \
-    && cd /tmp/redis && git checkout b3031a0944ed5f35e18fd064cbb9220403961425 \
+    && git clone https://github.com/phpredis/phpredis.git . \
+    && git checkout b3031a0944ed5f35e18fd064cbb9220403961425 \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 --enable-redis-igbinary --enable-redis-lz4 --with-liblz4 --enable-redis-lzf --enable-redis-zstd \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/redis.so \
@@ -315,10 +334,12 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
 
 FROM php-zts-base AS PECL-BUILDER-XDEBUG
 
+WORKDIR /tmp/xdebug
+
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-xdebug
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/xdebug/xdebug.git /tmp/xdebug \
-    && cd /tmp/xdebug && git checkout 653e0443683790877b99e4e7a8adedf84b8e298b \
+    && git clone https://github.com/xdebug/xdebug.git . \
+    && git checkout 653e0443683790877b99e4e7a8adedf84b8e298b \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/xdebug.so \
@@ -338,10 +359,12 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
 
 FROM php-zts-base AS PECL-BUILDER-PCOV
 
+WORKDIR /tmp/pcov
+
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-pecl-pcov~=$PCOV_EXTENSION_VERSION --repository $PCOV_EXTENSION_REPOSITORY
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && git clone https://github.com/krakjoe/pcov.git /tmp/pcov \
-    && cd /tmp/pcov && git checkout 3795c08561d69ca7f55f693492de59a65a6a182d \
+    && git clone https://github.com/krakjoe/pcov.git . \
+    && git checkout 3795c08561d69ca7f55f693492de59a65a6a182d \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/pcov.so \
