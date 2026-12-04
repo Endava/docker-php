@@ -18,7 +18,12 @@ ENV DEBIAN_FRONTEND=noninteractive
 # and the apt default of 3 retries is not always enough
 RUN echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80-retries
 
-RUN apt-get update && apt-get install -y software-properties-common gpg-agent --no-install-recommends && LC_ALL=C.UTF-8 add-apt-repository -y ppa:ondrej/php && apt-get remove --purge -y software-properties-common && apt-get autoremove -y
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && \
+    curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb && \
+    dpkg -i /tmp/debsuryorg-archive-keyring.deb && \
+    . /etc/os-release && \
+    printf 'Types: deb\nURIs: https://packages.sury.org/php/\nSuites: %s\nComponents: main\nSigned-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg\n' "$VERSION_CODENAME" > /etc/apt/sources.list.d/php.sources && \
+    apt-get update
 
 RUN apt-get update && apt-get -y dist-upgrade # 2024-03-23
 

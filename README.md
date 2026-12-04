@@ -99,10 +99,10 @@ $docker-compose run php-cli
 ⠿ Container docker-php-php-fpm-1
 ⠿ Container docker-php-nginx-1
 bash-5.1$ php -v
-PHP 8.6.0-2+ubuntu24.04.1+deb.sury.org+1 (cli) (built: Jan 9 2026 14:16:40) (NTS)
+PHP 8.6.0-2+debsuryorg24.04.1+php+1 (cli) (built: Jan 9 2026 14:16:40) (NTS)
 Copyright (c) The PHP Group
 Zend Engine v4.6.0, Copyright (c) Zend Technologies
-    with Zend OPcache v8.6.0-2+ubuntu24.04.1+deb.sury.org+1, Copyright (c), by Zend Technologies
+    with Zend OPcache v8.6.0-2+debsuryorg24.04.1+php+1, Copyright (c), by Zend Technologies
     with Xdebug v3.5.0, Copyright (c) 2002-2026, by Derick Rethans
 ```
 
