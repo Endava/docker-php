@@ -35,6 +35,8 @@ WORKDIR /workspace/aports/community/phpzts86
 RUN sed -i -e 's/pkgname=php85/pkgname=phpzts86/' APKBUILD
 # 3.23-stable aports lags behind upstream PHP releases, build the requested version from the official source instead
 RUN sed -i -e "s/^pkgver=.*/pkgver=${PHP_VERSION}/" -e 's/^pkgrel=.*/pkgrel=0/' APKBUILD
+# PHP 8.6 updates PHP_API_VERSION; keep Alpine's prepare guard aligned with php-src.
+RUN sed -i -e 's/^_apiver=.*/_apiver=20261112/' APKBUILD
 # download into abuild's SRCDEST ourselves (abuild fetch would reject it against the stale sha512 of the recipe),
 # verify it, and let the `abuild checksum` below regenerate the sha512 from this verified file
 RUN curl -fsSL -o /var/cache/distfiles/php-${PHP_VERSION}.tar.xz https://www.php.net/distributions/php-${PHP_VERSION}.tar.xz && \
