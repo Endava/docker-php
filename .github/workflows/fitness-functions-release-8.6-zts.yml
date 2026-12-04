@@ -9,8 +9,8 @@ on:
 
 
 jobs:
-  configured-alpine-is-latest-version:
-    name: "Ensure that Alpine is the latest alpine version"
+  configured-alpine-version-matches-release-branch:
+    name: "Ensure the configured Alpine release matches the 8.6 ZTS base"
     env:
       LATEST_ALPINE_RELEASE: "3.23"
     runs-on: ubuntu-latest
