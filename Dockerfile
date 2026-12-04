@@ -309,7 +309,9 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
 
 WORKDIR /tmp/protobuf-src/php/ext/google/protobuf
 
-RUN phpizezts86 && ./configure --with-php-config=php-configzts86 \
+RUN mkdir -p third_party \
+    && cp -R /tmp/protobuf-src/third_party/utf8_range third_party/utf8_range \
+    && phpizezts86 && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/protobuf.so \
     && echo "extension=protobuf" > /etc/$PHP_PACKAGE_BASENAME/conf.d/protobuf.ini \
@@ -323,15 +325,15 @@ COPY --from=PECL-BUILDER-IGBINARY /usr/lib/$PHP_PACKAGE_BASENAME/modules/igbinar
 COPY --from=PECL-BUILDER-IGBINARY /etc/$PHP_PACKAGE_BASENAME/conf.d/10_igbinary.ini /etc/$PHP_PACKAGE_BASENAME/conf.d/10_igbinary.ini
 COPY --from=PECL-BUILDER-IGBINARY $PHP_PACKAGE_INCLUDE/ext/igbinary $PHP_PACKAGE_INCLUDE/ext/igbinary
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-redis
-RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers lz4-dev liblzf-dev zstd-dev ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
+RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers lz4-dev zstd-dev ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
     && git clone https://github.com/phpredis/phpredis.git . \
     && git checkout b3031a0944ed5f35e18fd064cbb9220403961425 \
+    && git submodule update --init --recursive \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 --enable-redis-igbinary --enable-redis-lz4 --with-liblz4 --enable-redis-lzf --enable-redis-zstd \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/redis.so \
     && echo "extension=redis" > /etc/$PHP_PACKAGE_BASENAME/conf.d/20_redis.ini \
-    && apk del --no-network .build-deps \
-    && apk add --no-cache liblzf
+    && apk del --no-network .build-deps
 
 FROM php-zts-base AS PECL-BUILDER-XDEBUG
 
