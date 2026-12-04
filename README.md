@@ -14,19 +14,19 @@ Each release ships a cli image and one image per web server variant:
 
 | Tag | Description |
 | --- | --- |
-| `endava/php:8.5.12` | php cli |
-| `endava/php:8.5.12-fpm` | php-fpm listening on port 9000 |
-| `endava/php:8.5.12-apache2` | apache2 with mod_php listening on port 8080 |
-| `endava/php:8.5.12-unit` | nginx unit listening on port 8080 |
-| `endava/php:8.5.12-ubuntu[-fpm\|-apache2\|-unit]` | same variants based on ubuntu |
-| `endava/php:8.5.12-zts[-fpm\|-apache2\|-unit\|-frankenphp]` | thread safe (ZTS) variants (experimental) |
+| `endava/php:8.5.13` | php cli |
+| `endava/php:8.5.13-fpm` | php-fpm listening on port 9000 |
+| `endava/php:8.5.13-apache2` | apache2 with mod_php listening on port 8080 |
+| `endava/php:8.5.13-unit` | nginx unit listening on port 8080 |
+| `endava/php:8.5.13-ubuntu[-fpm\|-apache2\|-unit]` | same variants based on ubuntu |
+| `endava/php:8.5.13-zts[-fpm\|-apache2\|-unit\|-frankenphp]` | thread safe (ZTS) variants (experimental) |
 
 Run a php application with nginx unit:
 
 ```shell
 $ mkdir public
 $ echo '<?php phpinfo();' > public/index.php
-$ docker run --rm -p 8080:8080 -v `pwd`/public:/usr/src/app/public endava/php:8.5.12-unit
+$ docker run --rm -p 8080:8080 -v `pwd`/public:/usr/src/app/public endava/php:8.5.13-unit
 ```
 
 and open http://localhost:8080. See the README of the respective release branch for more examples (apache2, php-fpm with nginx, cron).
@@ -192,7 +192,7 @@ The new approach has some advantages:
 * It ships linux/arm64/v8 and linux/amd64 version of the image
 * The web server and the web requests are executed as non-privileged user www-data
 * The github release notes (including tool versions and php extension versions) is automatically generated if a commit is tagged
-* Each release is available as endava/php:8.5.12 (cli) plus the -fpm, -apache2 and -unit variants (and -frankenphp for ZTS); ubuntu and ZTS lines add a -ubuntu or -zts suffix. There are no separate -root, -xdebug, -alpine or -sudo images
+* Each release is available as endava/php:8.5.13 (cli) plus the -fpm, -apache2 and -unit variants (and -frankenphp for ZTS); ubuntu and ZTS lines add a -ubuntu or -zts suffix. There are no separate -root, -xdebug, -alpine or -sudo images
 * The CI/CD pipeline includes tests to validate the image as nginx unit, apache2 and php-fpm delivery and the cron setup
 * The CI/CD pipeline only builds the latest version (if necessary we can git checkout -b 8.1.13 if you really want to fix something in a release)
 
