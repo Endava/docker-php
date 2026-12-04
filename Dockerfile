@@ -19,8 +19,9 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80-retries
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && \
-    curl -fsSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb && \
+    wget --quiet --output-document=/tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb && \
     dpkg -i /tmp/debsuryorg-archive-keyring.deb && \
+    # hadolint ignore=SC1091
     . /etc/os-release && \
     printf 'Types: deb\nURIs: https://packages.sury.org/php/\nSuites: %s\nComponents: main\nSigned-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg\n' "$VERSION_CODENAME" > /etc/apt/sources.list.d/php.sources && \
     apt-get update
