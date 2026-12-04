@@ -307,7 +307,7 @@ RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automa
     && git clone https://github.com/dunglas/protobuf.git . \
     && git checkout 0880186710494baeefaac58575302ef7461bb9c7
 
-WORKDIR /tmp/protobuf-src/ext/google/protobuf
+WORKDIR /tmp/protobuf-src/php/ext/google/protobuf
 
 RUN phpizezts86 && ./configure --with-php-config=php-configzts86 \
     && MAKEFLAGS="-j $(nproc)" make && make install \
@@ -323,14 +323,15 @@ COPY --from=PECL-BUILDER-IGBINARY /usr/lib/$PHP_PACKAGE_BASENAME/modules/igbinar
 COPY --from=PECL-BUILDER-IGBINARY /etc/$PHP_PACKAGE_BASENAME/conf.d/10_igbinary.ini /etc/$PHP_PACKAGE_BASENAME/conf.d/10_igbinary.ini
 COPY --from=PECL-BUILDER-IGBINARY $PHP_PACKAGE_INCLUDE/ext/igbinary $PHP_PACKAGE_INCLUDE/ext/igbinary
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-redis
-RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers lz4-dev zstd-dev ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
+RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers lz4-dev liblzf-dev zstd-dev ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
     && git clone https://github.com/phpredis/phpredis.git . \
     && git checkout b3031a0944ed5f35e18fd064cbb9220403961425 \
     && phpizezts86 && ./configure --with-php-config=php-configzts86 --enable-redis-igbinary --enable-redis-lz4 --with-liblz4 --enable-redis-lzf --enable-redis-zstd \
     && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/redis.so \
     && echo "extension=redis" > /etc/$PHP_PACKAGE_BASENAME/conf.d/20_redis.ini \
-    && apk del --no-network .build-deps
+    && apk del --no-network .build-deps \
+    && apk add --no-cache liblzf
 
 FROM php-zts-base AS PECL-BUILDER-XDEBUG
 
@@ -396,6 +397,7 @@ RUN apk add --no-cache libxml2-dev sqlite-dev argon2-dev brotli-dev build-base o
     && cd /opt \
     && find / | grep php | grep .so \
     && git clone https://github.com/php/frankenphp.git --recursive --branch v1.14.1 --single-branch \
+    && find "$PHP_PACKAGE_INCLUDE" -name php_config.h -exec sed -i '/^#define HAVE_PHP_SESSION/d' {} + \
     && cd /opt/frankenphp/caddy/frankenphp \
     && export PHP_CFLAGS="-fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -Wno-error=attributes `php-config --includes`" \
     && export PHP_CPPFLAGS="$PHP_CFLAGS" \
