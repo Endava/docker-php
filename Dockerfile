@@ -353,7 +353,18 @@ FROM php-zts-base AS PECL-BUILDER-GRPC
 
 # FIXME: RUN apk add --no-cache ${PHP_PACKAGE_BASENAME}-pecl-grpc~=$GRPC_EXTENSION_VERSION --repository $GRPC_EXTENSION_REPOSITORY
 RUN apk add --no-cache binutils build-base openssl-dev autoconf pcre2-dev automake libtool linux-headers ${PHP_PACKAGE_BASENAME}-dev~=${PHP_VERSION} --virtual .build-deps \
-    && MAKEFLAGS="-j $(nproc)" peclzts86 install grpc-1.86.0 \
+    && wget --quiet --no-verbose https://pecl.php.net/get/grpc-1.86.0.tgz -O /tmp/grpc-1.86.0.tgz \
+    && echo "7a77368c2d056779c53d7e3446f704ca05db508fc12abff9bdfb184267950717  /tmp/grpc-1.86.0.tgz" | sha256sum -c - \
+    && mkdir -p /tmp/grpc-source \
+    && tar --strip-components=1 -xzf /tmp/grpc-1.86.0.tgz -C /tmp/grpc-source
+
+WORKDIR /tmp/grpc-source
+
+# PHP 8.6 removed XtOffsetOf; use its standard offsetof replacement.
+RUN find src/php/ext/grpc -type f \( -name '*.c' -o -name '*.h' \) -exec sed -i 's/XtOffsetOf(/offsetof(/g' {} + \
+    && sed -i '/^#define PHP7_WRAPPER_GRPC_H$/a#include <stddef.h>' src/php/ext/grpc/php7_wrapper.h \
+    && phpizezts86 && ./configure --with-php-config=php-configzts86 \
+    && MAKEFLAGS="-j $(nproc)" make && make install \
     && strip --strip-all /usr/lib/$PHP_PACKAGE_BASENAME/modules/grpc.so \
     && echo "extension=grpc" > /etc/$PHP_PACKAGE_BASENAME/conf.d/grpc.ini \
     && apk del --no-network .build-deps
