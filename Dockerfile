@@ -53,6 +53,7 @@ RUN sed -i -e 's/\$pkgname-fpm-version-suffix.patch/php85-fpm-version-suffix.pat
 # hadolint ignore=SC2016
 RUN sed -i -e 's/php\$_suffix-module.conf/php85-module.conf/' APKBUILD
 RUN sed -i -e 's/--host/--enable-zts --enable-zend-max-execution-timers --enable-zend-timer --disable-zend-signals --host/' APKBUILD
+RUN sed -i -e 's/--with-pic/--enable-pic/' APKBUILD
 RUN sed -i -e 's/--with-openssl-argon2//' APKBUILD
 #RUN sed -i -e 's/--with-password-argon2//' APKBUILD
 RUN sed -i -e 's/--with-libxml/--with-expat/' APKBUILD
