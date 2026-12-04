@@ -40,6 +40,8 @@ jobs:
           - 'release/8.5'
           - 'release/8.5-ubuntu'
           - 'release/8.5-zts'
+          - 'release/8.6-ubuntu'
+          - 'release/8.6-zts'
     steps:
       -   name: "Checkout code"
           uses: actions/checkout@v6
