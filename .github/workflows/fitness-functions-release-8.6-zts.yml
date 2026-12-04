@@ -1,0 +1,49 @@
+name: php 8.6-zts Fitness Functions
+  
+on:
+  push:
+    branches:
+      - 'main'
+  schedule:
+    - cron:  '15 10 * * *' # each day at 10:15 UTC
+
+
+jobs:
+  configured-alpine-is-latest-version:
+    name: "Ensure that Alpine is the latest alpine version"
+    env:
+      LATEST_ALPINE_RELEASE: "3.23"
+    runs-on: ubuntu-latest
+    steps:
+      -  name: Execute
+         run: >
+             docker run --rm alpine:3.23 cat /etc/os-release | grep $LATEST_ALPINE_RELEASE
+
+  configured-go-version-is-required-one:
+    name: "Ensure Go 1.25.4 is the version required by FrankenPHP"
+    runs-on: ubuntu-latest
+    steps:
+      -  name: Execute
+         run: >
+             curl -fsSL https://raw.githubusercontent.com/php/frankenphp/v1.11.1/go.mod | grep -E '^go 1\.25\.4$'
+
+  packages-not-available-on-alpine-for-release-8-6-zts:
+    name: Package not available on alpine for php 8.6 zts 3.23 community, yet
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package:
+          - phpzts86
+          - phpzts86-pecl-redis
+          - phpzts86-pecl-memcached
+          - phpzts86-pecl-msgpack
+          - phpzts86-pecl-imagick
+          - phpzts86-pecl-apcu
+          - phpzts86-pecl-amqp
+          - phpzts86-pecl-protobuf
+          - phpzts86-pecl-grpc
+          - phpzts86-pecl-pcov
+          - phpzts86-pecl-xdebug
+    steps:
+      -   name: Execute
+          run: "! docker run --rm alpine:3.23 apk --no-cache search ${{ matrix.package }} | grep ${{ matrix.package }}"
