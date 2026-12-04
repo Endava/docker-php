@@ -1,9 +1,9 @@
 FROM ubuntu:noble-20240605
 
-ARG PHP_VERSION="8.5.13"
-ARG PHP_PACKAGE_BASENAME="php8.5"
-ARG PHP_PACKAGE_BASE_VERSION="8.5"
-ARG PHP_FPM_BINARY_PATH="/usr/sbin/php-fpm8.5"
+ARG PHP_VERSION="8.6.0"
+ARG PHP_PACKAGE_BASENAME="php8.6"
+ARG PHP_PACKAGE_BASE_VERSION="8.6"
+ARG PHP_FPM_BINARY_PATH="/usr/sbin/php-fpm8.6"
 ARG UNIT_VERSION="1.34.2"
 ARG APACHE2_VERSION="2.4.58"
 ENV PHP_VERSION=$PHP_VERSION
@@ -57,7 +57,7 @@ RUN apt-get install -y  ${PHP_PACKAGE_BASENAME}-intl
 RUN apt-get install -y  ${PHP_PACKAGE_BASENAME}-ldap
 RUN apt-get install -y  ${PHP_PACKAGE_BASENAME}-mbstring
 RUN apt-get install -y  ${PHP_PACKAGE_BASENAME}-mysqli
-# NOTE: opcache is now built into php8.5 core, no separate package needed
+# NOTE: opcache is now built into php8.6 core, no separate package needed
 RUN apt-get install -y  ${PHP_PACKAGE_BASENAME}-mysql
 RUN apt-get install -y  ${PHP_PACKAGE_BASENAME}-pgsql
 RUN apt-get install -y  ${PHP_PACKAGE_BASENAME}-sqlite3
